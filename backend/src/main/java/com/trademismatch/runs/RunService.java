@@ -5,10 +5,14 @@ import java.io.InputStream;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.trademismatch.csv.CsvFileException;
 import com.trademismatch.csv.CsvReadResult;
 import com.trademismatch.csv.CsvTradeReader;
 import com.trademismatch.csv.RowError;
@@ -34,8 +38,8 @@ public class RunService {
 	@Transactional(rollbackFor = IOException.class)
 	public RunEntity createRun(String bankFileName, InputStream bankFile,
 			String brokerFileName, InputStream brokerFile, LocalDate asOf) throws IOException {
-		CsvReadResult bank = reader.read(bankFile);
-		CsvReadResult broker = reader.read(brokerFile);
+		CsvReadResult bank = read("Bank file", bankFile);
+		CsvReadResult broker = read("Broker file", brokerFile);
 
 		RunEntity run = runs.save(new RunEntity(asOf, bankFileName, brokerFileName, Instant.now()));
 		mismatches.saveAll(matcher.match(bank, broker, asOf).stream()
@@ -44,6 +48,29 @@ public class RunService {
 		saveBadRows(run, FileSource.BANK, bank.errors());
 		saveBadRows(run, FileSource.BROKER, broker.errors());
 		return run;
+	}
+
+	public List<BadRowEntity> findBadRows(Long runId) {
+		return badRows.findByRunIdOrderBySourceAscLineNumberAsc(runId);
+	}
+
+	/** Newest first. Loads all the bad rows in one query instead of one query per run. */
+	@Transactional(readOnly = true)
+	public List<RunResponse> findRuns() {
+		Map<Long, List<BadRowEntity>> badRowsByRun = badRows.findAllByOrderBySourceAscLineNumberAsc().stream()
+				.collect(Collectors.groupingBy(row -> row.getRun().getId()));
+		return runs.findAll(Sort.by(Sort.Direction.DESC, "id")).stream()
+				.map(run -> RunResponse.of(run, badRowsByRun.getOrDefault(run.getId(), List.of())))
+				.toList();
+	}
+
+	/** Adds which file was rejected to the error message. */
+	private CsvReadResult read(String label, InputStream file) throws IOException {
+		try {
+			return reader.read(file);
+		} catch (CsvFileException e) {
+			throw new CsvFileException(label + ": " + e.getMessage());
+		}
 	}
 
 	private void saveBadRows(RunEntity run, FileSource source, List<RowError> errors) {

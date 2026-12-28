@@ -39,6 +39,11 @@ public class CsvTradeReader {
 			String line;
 			while ((line = reader.readLine()) != null) {
 				lineNumber++;
+				// PostgreSQL can't store this character in text
+				if (line.indexOf('\0') >= 0) {
+					errors.add(new RowError(lineNumber, "", "The row contains an invalid character"));
+					continue;
+				}
 				List<String> problems = new ArrayList<>();
 				Trade trade = readRow(line, problems);
 				if (problems.isEmpty()) {

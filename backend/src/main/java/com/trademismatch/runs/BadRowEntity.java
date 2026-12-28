@@ -42,6 +42,10 @@ public class BadRowEntity {
 		this.reason = error.reason();
 	}
 
+	public RunEntity getRun() {
+		return run;
+	}
+
 	public FileSource getSource() {
 		return source;
 	}
