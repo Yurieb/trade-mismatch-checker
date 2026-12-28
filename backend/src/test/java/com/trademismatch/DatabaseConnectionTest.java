@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** Starts the whole app and talks to the real database, so Docker must be running. */
+/** Loads the full Spring context against the Docker database. */
 @SpringBootTest
 class DatabaseConnectionTest {
 
