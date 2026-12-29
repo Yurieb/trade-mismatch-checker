@@ -31,6 +31,11 @@ public class MismatchController {
 		return service.summarise(runId);
 	}
 
+	@GetMapping("/mismatches/{id}/trades")
+	public TradeRecords trades(@PathVariable Long id) {
+		return service.findTrades(id);
+	}
+
 	@PatchMapping("/mismatches/{id}")
 	public MismatchResponse update(@PathVariable Long id, @RequestBody MismatchUpdate update) {
 		return MismatchResponse.of(service.update(id, update));

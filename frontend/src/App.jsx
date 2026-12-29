@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { createRun, createSampleRun, getMismatches, getSummary, updateStatus } from './api.js'
+import { createRun, createSampleRun, getMismatches, getSummary, updateMismatch } from './api.js'
 import Results from './Results.jsx'
 import StartPage from './StartPage.jsx'
 
@@ -8,6 +8,8 @@ export default function App() {
   const [run, setRun] = useState(null)
   const [mismatches, setMismatches] = useState([])
   const [summary, setSummary] = useState(null)
+  // The mismatch that is open in the details window
+  const [selected, setSelected] = useState(null)
   // An empty filter shows every status
   const [filter, setFilter] = useState('')
   const [loading, setLoading] = useState(false)
@@ -64,9 +66,21 @@ export default function App() {
     })
   }
 
-  function handleStatusChange(id, status) {
+  function handleSelect(mismatch) {
+    setError(null)
+    setSelected(mismatch)
+  }
+
+  function handleClose() {
+    setError(null)
+    setSelected(null)
+  }
+
+  function handleUpdate(id, changes) {
     return update(async () => {
-      await updateStatus(id, status)
+      const updated = await updateMismatch(id, changes)
+      // Only if the details window is still open
+      setSelected((current) => current && updated)
       // Load again, because the row may no longer match the filter
       await loadResults(run.id, filter)
     })
@@ -91,7 +105,10 @@ export default function App() {
             updating={updating}
             error={error}
             onFilter={handleFilter}
-            onStatusChange={handleStatusChange}
+            selected={selected}
+            onUpdate={handleUpdate}
+            onSelect={handleSelect}
+            onClose={handleClose}
             onNew={startAgain}
           />
         ) : (

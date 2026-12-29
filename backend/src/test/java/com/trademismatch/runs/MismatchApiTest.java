@@ -1,6 +1,8 @@
 package com.trademismatch.runs;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -39,6 +41,8 @@ class MismatchApiTest {
 	private RunService runService;
 	@Autowired
 	private MismatchRepository mismatches;
+	@Autowired
+	private TradeRepository trades;
 	@Autowired
 	private EntityManager entityManager;
 
@@ -142,6 +146,66 @@ class MismatchApiTest {
 	}
 
 	@Test
+	void showsBothRecordsBehindAMismatch() throws Exception {
+		trades(firstId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.bank", hasSize(1)))
+				.andExpect(jsonPath("$.bank[0].tradeDate").value("2026-03-02"))
+				.andExpect(jsonPath("$.bank[0].settlementDate").value("2026-03-04"))
+				.andExpect(jsonPath("$.bank[0].symbol").value("SAP"))
+				.andExpect(jsonPath("$.bank[0].side").value("BUY"))
+				.andExpect(jsonPath("$.bank[0].quantity").value(100))
+				.andExpect(jsonPath("$.bank[0].price").value("10.50"))
+				.andExpect(jsonPath("$.bank[0].currency").value("EUR"))
+				.andExpect(jsonPath("$.bank[0].counterparty").value("Alpha"))
+				.andExpect(jsonPath("$.broker", hasSize(1)))
+				.andExpect(jsonPath("$.broker[0].price").value("10.05"));
+	}
+
+	@Test
+	void aMissingTradeHasNoBrokerRecord() throws Exception {
+		Long missingId = mismatches.findByRunIdOrderBySettlementDateAscMoneyAffectedDescIdAsc(runId)
+				.get(1).getId();
+
+		trades(missingId)
+				.andExpect(jsonPath("$.bank", hasSize(1)))
+				.andExpect(jsonPath("$.broker", hasSize(0)));
+	}
+
+	@Test
+	void showsEveryCopyOfADuplicateAndDoesNotSaveMatchingTrades() throws Exception {
+		String same = "D1,2026-03-02,2026-03-04,SAP,BUY,100,10.50,EUR,Alpha\n";
+		String matching = "OK,2026-03-02,2026-03-04,SAP,BUY,100,10.50,EUR,Alpha\n";
+		Long id = runService.createRun("bank.csv", stream(HEADER + same + matching),
+				"broker.csv", stream(HEADER + same + same + matching), LocalDate.of(2026, 3, 2)).getId();
+		reloadFromDatabase();
+
+		trades(mismatches.findByRunIdOrderBySettlementDateAscMoneyAffectedDescIdAsc(id).get(0).getId())
+				.andExpect(jsonPath("$.bank", hasSize(1)))
+				.andExpect(jsonPath("$.broker", hasSize(2)));
+		assertEquals(0, trades.findByRunIdAndTradeRefOrderByIdAsc(id, "OK").size());
+	}
+
+	@Test
+	void aBlankNoteRemovesTheNote() throws Exception {
+		update(firstId, "{\"note\": \"  Emailed the broker  \"}")
+				.andExpect(jsonPath("$.note").value("Emailed the broker"));
+
+		update(firstId, "{\"note\": \" \"}").andExpect(jsonPath("$.note").value(nullValue()));
+	}
+
+	@Test
+	void rejectsANoteThatIsTooLongOrCannotBeStored() throws Exception {
+		update(firstId, "{\"note\": \"" + "a".repeat(500) + "\"}").andExpect(status().isOk());
+		update(firstId, "{\"note\": \"" + "a".repeat(501) + "\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("A note can have up to 500 characters"));
+		update(firstId, "{\"note\": \"a\\u0000b\"}")
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detail").value("The note contains an invalid character"));
+	}
+
+	@Test
 	void rejectsAnUnknownStatus() throws Exception {
 		list("?status=DONE")
 				.andExpect(status().isBadRequest())
@@ -165,6 +229,7 @@ class MismatchApiTest {
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("There is no run -1"));
 		summary(-1L).andExpect(status().isNotFound());
+		trades(-1L).andExpect(status().isNotFound());
 		update(-1L, "{\"status\": \"FIXED\"}")
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("There is no mismatch -1"));
@@ -172,6 +237,10 @@ class MismatchApiTest {
 
 	private ResultActions list(String query) throws Exception {
 		return api.perform(get("/api/runs/" + runId + "/mismatches" + query));
+	}
+
+	private ResultActions trades(Long id) throws Exception {
+		return api.perform(get("/api/mismatches/" + id + "/trades"));
 	}
 
 	private ResultActions summary(Long id) throws Exception {

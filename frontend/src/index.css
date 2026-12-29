@@ -91,6 +91,7 @@ main.page {
 /* Buttons and inputs */
 
 input,
+textarea,
 button {
   font: inherit;
 }
@@ -145,9 +146,13 @@ button:disabled {
 .start {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  align-items: center;
+  align-items: start;
   gap: 32px 64px;
   padding-block: 24px 32px;
+}
+
+.intro {
+  padding-top: clamp(0px, 5vw, 64px);
 }
 
 .intro h1 {
@@ -229,6 +234,36 @@ small {
   border-radius: 6px;
 }
 
+summary {
+  width: fit-content;
+  color: var(--link);
+  cursor: pointer;
+}
+
+details {
+  font-size: 14px;
+}
+
+details p,
+details dl {
+  margin-top: 10px;
+}
+
+details dl div {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+details dt {
+  font-family: ui-monospace, Consolas, monospace;
+}
+
+details dd {
+  color: var(--muted);
+}
+
 .examples {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
@@ -288,7 +323,7 @@ small {
   align-content: start;
 }
 
-.tile h3 {
+.tile h2 {
   font-size: 14px;
   font-weight: 600;
   color: var(--muted);
@@ -316,7 +351,13 @@ small {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 14px;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
+}
+
+.hint {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: var(--muted);
 }
 
 .table-header span {
@@ -357,6 +398,89 @@ small {
   color: var(--muted);
 }
 
+.link {
+  padding: 0;
+  border: 0;
+  text-decoration: underline;
+  color: var(--link);
+  background: none;
+}
+
+.link:hover {
+  color: var(--navy);
+  background: none;
+}
+
+.note-preview {
+  overflow: hidden;
+  max-width: 24ch;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Details window */
+
+dialog {
+  width: min(680px, calc(100% - 24px));
+  padding: 24px;
+  border: 0;
+  border-radius: 12px;
+  color: inherit;
+  box-shadow: 0 20px 60px rgb(20 33 58 / 30%);
+}
+
+dialog[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+dialog td,
+dialog tbody th {
+  padding-block: 8px;
+}
+
+dialog::backdrop {
+  background: rgb(20 33 58 / 45%);
+}
+
+.details-header,
+.details-status {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.details-status {
+  align-items: center;
+  justify-content: start;
+}
+
+.details-header p {
+  color: var(--muted);
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.note label {
+  display: grid;
+  flex-basis: 100%;
+  gap: 6px;
+}
+
+textarea {
+  padding: 9px 12px;
+  border: 1px solid #a9b4c6;
+  border-radius: 6px;
+  resize: vertical;
+}
+
 /* Lets a wide table scroll on a small screen without moving the page */
 .table-scroll {
   overflow-x: auto;
@@ -377,13 +501,16 @@ td {
 }
 
 th {
-  padding-block: 8px;
   font-weight: 600;
   white-space: nowrap;
   color: var(--muted);
 }
 
-tbody tr:last-child td {
+thead th {
+  padding-block: 8px;
+}
+
+tbody tr:last-child > * {
   border-bottom: 0;
 }
 
@@ -454,4 +581,72 @@ mark {
   padding: 3px 10px;
   font-size: 13px;
   white-space: nowrap;
+}
+
+/* On a small screen each mismatch becomes a card, with the column names on the left */
+@media (max-width: 760px) {
+  .page {
+    padding-inline: 16px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+
+  .filter button {
+    padding-inline: 9px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .mismatches,
+  .mismatches tbody,
+  .mismatches td {
+    display: block;
+  }
+
+  /* Hidden from view but still read out by screen readers */
+  .mismatches thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .mismatches tr {
+    display: flex;
+    flex-direction: column;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mismatches td,
+  .mismatches tr:last-child td {
+    position: relative;
+    padding: 4px 0 4px 124px;
+    border: 0;
+    text-align: left;
+  }
+
+  .mismatches td::before {
+    content: attr(data-label);
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+  }
+
+  .mismatches .trade-cell {
+    order: -1;
+    font-size: 16px;
+    /* Same height as the button, so the label lines up with it */
+    line-height: 40px;
+  }
+
+  /* Big enough to tap */
+  .mismatches button {
+    min-height: 40px;
+  }
 }

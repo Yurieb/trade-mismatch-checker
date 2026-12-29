@@ -1,4 +1,5 @@
 import FileField from './FileField.jsx'
+import FileFormat from './FileFormat.jsx'
 
 export default function UploadForm({ onUpload, loading }) {
   function handleSubmit(event) {
@@ -15,12 +16,14 @@ export default function UploadForm({ onUpload, loading }) {
       <FileField label="Broker file" name="brokerFile" />
       <label className="date">
         <b>As of date</b>
-        <input type="date" name="asOf" required />
+        <input type="date" name="asOf" aria-describedby="as-of-help" required />
+        <small id="as-of-help">Used to work out which trades are urgent.</small>
       </label>
       <button type="submit" disabled={loading}>
         {loading ? 'Comparing...' : 'Compare files'}
       </button>
       <small>EUR trades only, up to 10 MB per file.</small>
+      <FileFormat />
     </form>
   )
 }

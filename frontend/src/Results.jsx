@@ -3,9 +3,11 @@ import BadRows from './BadRows.jsx'
 import MismatchTable from './MismatchTable.jsx'
 import StatusFilter from './StatusFilter.jsx'
 import Summary from './Summary.jsx'
+import TradeDetails from './TradeDetails.jsx'
 
 export default function Results({
-  run, summary, mismatches, filter, updating, error, onFilter, onStatusChange, onNew,
+  run, summary, mismatches, filter, selected, updating, error,
+  onFilter, onUpdate, onSelect, onClose, onNew,
 }) {
   const heading = useRef(null)
 
@@ -23,7 +25,7 @@ export default function Results({
           New comparison
         </button>
       </div>
-      {error && <p className="error" role="alert">{error}</p>}
+      {error && !selected && <p className="error" role="alert">{error}</p>}
       <Summary summary={summary} />
       <BadRows badRows={run.badRows} />
       <section className="card" aria-labelledby="mismatches">
@@ -32,8 +34,26 @@ export default function Results({
           <span role="status">Showing {mismatches.length} of {summary.mismatches}</span>
           <StatusFilter value={filter} onChange={onFilter} disabled={updating} />
         </div>
-        <MismatchTable mismatches={mismatches} onStatusChange={onStatusChange} disabled={updating} />
+        <p className="hint">
+          Click a trade number to see both records. The settlement date is when the money and the
+          shares change hands.
+        </p>
+        <MismatchTable
+          mismatches={mismatches}
+          onUpdate={onUpdate}
+          onSelect={onSelect}
+          disabled={updating}
+        />
       </section>
+      {selected && (
+        <TradeDetails
+          mismatch={selected}
+          onUpdate={onUpdate}
+          onClose={onClose}
+          updating={updating}
+          updateError={error}
+        />
+      )}
     </>
   )
 }

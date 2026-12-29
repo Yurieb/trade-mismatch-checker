@@ -17,9 +17,9 @@ You upload two CSV files and pick an "as of" date. The app then:
 1. Checks every row. Rows it can't read are listed with their line number and the reason.
 2. Matches trades by `trade_ref` and compares each field. It also finds duplicates and trades missing from one file.
 3. Checks each difference against five causes: two neighbouring digits swapped, an extra or missing zero, a date one day out, day and month swapped, or buy/sell flipped. If none fit, it says "Unknown, check by hand".
-4. Works out the money affected, sorts by settlement date and largest amount, and highlights the characters that differ.
+4. Works out the money affected, sorts by settlement date and largest amount, and highlights the characters that differ. Clicking a trade shows both full records side by side.
 
-The page shows totals for the run: mismatches, urgent ones, money affected and how many are fixed. Each mismatch can be marked as investigating or fixed, and reopened if needed.
+The page shows totals for the run: mismatches, urgent ones, money affected and how many are fixed. Each mismatch can be marked as investigating or fixed, and reopened if needed. You can also add a note.
 
 ## Running it
 
@@ -61,6 +61,7 @@ To run the tests, use `./mvnw test` in `backend` with the database running, and 
 | `GET /api/runs` | List past runs |
 | `GET /api/runs/{id}/mismatches?status=` | List a run's mismatches, status is optional |
 | `GET /api/runs/{id}/summary` | Totals for a run |
+| `GET /api/mismatches/{id}/trades` | The full bank and broker records behind a mismatch |
 | `PATCH /api/mismatches/{id}` | Update the status or note |
 
 ## Design decisions
@@ -91,5 +92,5 @@ False alarms:    0
 - If the `trade_ref` itself is wrong, it shows up as two missing trades, one in each file.
 - Only EUR trades are supported.
 - There is no login, so it's only meant to run locally.
-- Notes and past runs work in the API but aren't on the page yet.
+- Past runs can be listed with the API, but you can't open them on the page yet.
 - In the frontend, only the code that highlights differences has automated tests.

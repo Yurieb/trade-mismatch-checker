@@ -74,6 +74,10 @@ public class MismatchEntity {
 		return id;
 	}
 
+	public RunEntity getRun() {
+		return run;
+	}
+
 	public String getTradeRef() {
 		return tradeRef;
 	}

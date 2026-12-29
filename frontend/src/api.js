@@ -32,10 +32,15 @@ export function getSummary(runId) {
   return request(`/api/runs/${runId}/summary`)
 }
 
-export function updateStatus(id, status) {
+export function getTrades(mismatchId) {
+  return request(`/api/mismatches/${mismatchId}/trades`)
+}
+
+/** changes can have a status, a note or both. */
+export function updateMismatch(id, changes) {
   return request(`/api/mismatches/${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status }),
+    body: JSON.stringify(changes),
   })
 }

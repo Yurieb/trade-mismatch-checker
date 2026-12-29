@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.core.io.ClassPathResource;
@@ -17,6 +18,8 @@ import com.trademismatch.csv.CsvFileException;
 import com.trademismatch.csv.CsvReadResult;
 import com.trademismatch.csv.CsvTradeReader;
 import com.trademismatch.csv.RowError;
+import com.trademismatch.csv.Trade;
+import com.trademismatch.matching.Mismatch;
 import com.trademismatch.matching.TradeMatcher;
 
 /** Reads the two files, compares them and saves the result. */
@@ -29,13 +32,16 @@ public class RunService {
 	private final RunRepository runs;
 	private final MismatchRepository mismatches;
 	private final BadRowRepository badRows;
+	private final TradeRepository trades;
 	private final CsvTradeReader reader = new CsvTradeReader();
 	private final TradeMatcher matcher = new TradeMatcher();
 
-	public RunService(RunRepository runs, MismatchRepository mismatches, BadRowRepository badRows) {
+	public RunService(RunRepository runs, MismatchRepository mismatches, BadRowRepository badRows,
+			TradeRepository trades) {
 		this.runs = runs;
 		this.mismatches = mismatches;
 		this.badRows = badRows;
+		this.trades = trades;
 	}
 
 	/** One transaction, so a failure never leaves a half-saved run. */
@@ -46,9 +52,13 @@ public class RunService {
 		CsvReadResult broker = read("Broker file", brokerFile);
 
 		RunEntity run = runs.save(new RunEntity(asOf, bankFileName, brokerFileName, Instant.now()));
-		mismatches.saveAll(matcher.match(bank, broker, asOf).stream()
+		List<Mismatch> found = matcher.match(bank, broker, asOf);
+		mismatches.saveAll(found.stream()
 				.map(mismatch -> new MismatchEntity(run, mismatch))
 				.toList());
+		Set<String> refs = found.stream().map(Mismatch::tradeRef).collect(Collectors.toSet());
+		saveTrades(run, FileSource.BANK, bank.trades(), refs);
+		saveTrades(run, FileSource.BROKER, broker.trades(), refs);
 		saveBadRows(run, FileSource.BANK, bank.errors());
 		saveBadRows(run, FileSource.BROKER, broker.errors());
 		return run;
@@ -84,6 +94,14 @@ public class RunService {
 		} catch (CsvFileException e) {
 			throw new CsvFileException(label + ": " + e.getMessage());
 		}
+	}
+
+	/** Only saves the trades listed in refs. */
+	private void saveTrades(RunEntity run, FileSource source, List<Trade> rows, Set<String> refs) {
+		trades.saveAll(rows.stream()
+				.filter(trade -> refs.contains(trade.tradeRef()))
+				.map(trade -> new TradeEntity(run, source, trade))
+				.toList());
 	}
 
 	private void saveBadRows(RunEntity run, FileSource source, List<RowError> errors) {

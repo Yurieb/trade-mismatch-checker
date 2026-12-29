@@ -1,3 +1,5 @@
+import { useKeepFocus } from './useKeepFocus.js'
+
 const INVESTIGATE = { status: 'INVESTIGATING', label: 'Investigate' }
 const FIX = { status: 'FIXED', label: 'Mark fixed' }
 const REOPEN = { status: 'OPEN', label: 'Reopen' }
@@ -10,15 +12,20 @@ const ACTIONS = {
 }
 
 export default function StatusButtons({ mismatch, onChange, disabled }) {
+  const [group, markClicked] = useKeepFocus(disabled)
+
   return (
-    <div className="actions">
+    <div className="actions" ref={group}>
       {ACTIONS[mismatch.status].map(({ status, label }) => (
         <button
           key={status}
           type="button"
           disabled={disabled}
           aria-label={`${label} ${mismatch.tradeRef}`}
-          onClick={() => onChange(mismatch.id, status)}
+          onClick={() => {
+            markClicked()
+            onChange(mismatch.id, status)
+          }}
         >
           {label}
         </button>
