@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173 and upload `bank.csv` and `broker.csv` from `sample-data`. Try 2026-11-05 as the date, since the sample trades start settling around then.
+Open http://localhost:5173 and click **Try it with sample data**. To test the upload, use `bank.csv` and `broker.csv` from `sample-data` with 2026-11-05 as the date.
 
 To run the tests, use `./mvnw test` in `backend` with the database running.
 
@@ -57,6 +57,7 @@ To run the tests, use `./mvnw test` in `backend` with the database running.
 | Request | Description |
 |---|---|
 | `POST /api/runs` | Upload `bankFile`, `brokerFile` and `asOf` |
+| `POST /api/runs/sample` | Compare the built-in sample files |
 | `GET /api/runs` | List past runs |
 | `GET /api/runs/{id}/mismatches?status=` | List a run's mismatches, status is optional |
 | `PATCH /api/mismatches/{id}` | Update the status or note |

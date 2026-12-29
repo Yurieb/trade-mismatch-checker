@@ -32,12 +32,22 @@ public class RunController {
 		try (InputStream bank = bankFile.getInputStream(); InputStream broker = brokerFile.getInputStream()) {
 			RunEntity run = service.createRun(bankFile.getOriginalFilename(), bank,
 					brokerFile.getOriginalFilename(), broker, asOf);
-			return RunResponse.of(run, service.findBadRows(run.getId()));
+			return toResponse(run);
 		}
+	}
+
+	@PostMapping("/sample")
+	@ResponseStatus(HttpStatus.CREATED)
+	public RunResponse createSample() throws IOException {
+		return toResponse(service.createSampleRun());
 	}
 
 	@GetMapping
 	public List<RunResponse> list() {
 		return service.findRuns();
+	}
+
+	private RunResponse toResponse(RunEntity run) {
+		return RunResponse.of(run, service.findBadRows(run.getId()));
 	}
 }

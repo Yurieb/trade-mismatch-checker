@@ -4,6 +4,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -13,6 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.data.domain.Sort;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -31,6 +33,8 @@ class RunApiTest {
 
 	@Autowired
 	private MockMvc api;
+	@Autowired
+	private RunRepository runs;
 
 	@Test
 	void createsARunAndReportsBadRows() throws Exception {
@@ -44,6 +48,19 @@ class RunApiTest {
 				.andExpect(jsonPath("$.badRows[0].source").value("BANK"))
 				.andExpect(jsonPath("$.badRows[0].lineNumber").value(3))
 				.andExpect(jsonPath("$.badRows[0].reason").value(containsString("only EUR")));
+	}
+
+	@Test
+	void createsARunFromTheSampleFiles() throws Exception {
+		api.perform(post("/api/runs/sample"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.asOf").value("2026-11-05"))
+				.andExpect(jsonPath("$.bankFileName").value("bank.csv"))
+				.andExpect(jsonPath("$.badRows", hasSize(0)));
+
+		Long id = runs.findAll(Sort.by(Sort.Direction.DESC, "id")).get(0).getId();
+		api.perform(get("/api/runs/" + id + "/mismatches"))
+				.andExpect(jsonPath("$", hasSize(50)));
 	}
 
 	@Test

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +22,9 @@ import com.trademismatch.matching.TradeMatcher;
 /** Reads the two files, compares them and saves the result. */
 @Service
 public class RunService {
+
+	/** The sample trades settle from 2026-11-04, so on this date the first few are urgent. */
+	private static final LocalDate SAMPLE_AS_OF = LocalDate.of(2026, 11, 5);
 
 	private final RunRepository runs;
 	private final MismatchRepository mismatches;
@@ -48,6 +52,15 @@ public class RunService {
 		saveBadRows(run, FileSource.BANK, bank.errors());
 		saveBadRows(run, FileSource.BROKER, broker.errors());
 		return run;
+	}
+
+	/** Compares the sample files that are packaged with the app. */
+	@Transactional(rollbackFor = IOException.class)
+	public RunEntity createSampleRun() throws IOException {
+		try (InputStream bank = new ClassPathResource("sample-data/bank.csv").getInputStream();
+				InputStream broker = new ClassPathResource("sample-data/broker.csv").getInputStream()) {
+			return createRun("bank.csv", bank, "broker.csv", broker, SAMPLE_AS_OF);
+		}
 	}
 
 	public List<BadRowEntity> findBadRows(Long runId) {

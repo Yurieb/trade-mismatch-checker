@@ -19,6 +19,10 @@ export function createRun(formData) {
   return request('/api/runs', { method: 'POST', body: formData })
 }
 
+export function createSampleRun() {
+  return request('/api/runs/sample', { method: 'POST' })
+}
+
 export function getMismatches(runId, status) {
   const query = status ? `?status=${status}` : ''
   return request(`/api/runs/${runId}/mismatches${query}`)

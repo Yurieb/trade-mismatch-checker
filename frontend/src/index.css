@@ -118,12 +118,24 @@ td small {
 
 .actions button {
   padding: 4px 10px;
-  border: 1px solid #1d4ed8;
-  color: #1d4ed8;
-  background: #ffffff;
   white-space: nowrap;
 }
 
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.secondary,
+.actions button {
+  border: 1px solid #1d4ed8;
+  color: #1d4ed8;
+  background: #ffffff;
+}
+
+.secondary:disabled,
 .actions button:disabled {
   border-color: #6b7785;
   color: #6b7785;
