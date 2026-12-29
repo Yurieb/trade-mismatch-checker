@@ -90,6 +90,37 @@ class MismatchApiTest {
 		list("?status=INVESTIGATING").andExpect(jsonPath("$", hasSize(0)));
 	}
 
+	/** The run is as of 2 March. T1 settles on the 4th and T2 on the 5th, so neither is urgent. */
+	@Test
+	void summaryLeavesFixedMismatchesOutOfTheMoney() throws Exception {
+		summary(runId)
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.mismatches").value(2))
+				.andExpect(jsonPath("$.urgent").value(0))
+				.andExpect(jsonPath("$.fixed").value(0))
+				.andExpect(jsonPath("$.moneyAffected").value("1095.000000"));
+
+		update(firstId, "{\"status\": \"FIXED\"}");
+
+		summary(runId)
+				.andExpect(jsonPath("$.mismatches").value(2))
+				.andExpect(jsonPath("$.fixed").value(1))
+				.andExpect(jsonPath("$.moneyAffected").value("1050.000000"));
+	}
+
+	/** In the sample files, 7 mismatches settle on or before the day after the as-of date. */
+	@Test
+	void summaryCountsUrgentMismatchesUntilTheyAreFixed() throws Exception {
+		Long sampleId = runService.createSampleRun().getId();
+		Long mostUrgent = mismatches.findByRunIdOrderBySettlementDateAscMoneyAffectedDescIdAsc(sampleId)
+				.get(0).getId();
+		summary(sampleId).andExpect(jsonPath("$.urgent").value(7));
+
+		update(mostUrgent, "{\"status\": \"FIXED\"}");
+
+		summary(sampleId).andExpect(jsonPath("$.urgent").value(6));
+	}
+
 	@Test
 	void reopeningKeepsTheNote() throws Exception {
 		update(firstId, "{\"status\": \"FIXED\", \"note\": \"Broker corrected it\"}")
@@ -133,6 +164,7 @@ class MismatchApiTest {
 		api.perform(get("/api/runs/-1/mismatches"))
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("There is no run -1"));
+		summary(-1L).andExpect(status().isNotFound());
 		update(-1L, "{\"status\": \"FIXED\"}")
 				.andExpect(status().isNotFound())
 				.andExpect(jsonPath("$.detail").value("There is no mismatch -1"));
@@ -140,6 +172,10 @@ class MismatchApiTest {
 
 	private ResultActions list(String query) throws Exception {
 		return api.perform(get("/api/runs/" + runId + "/mismatches" + query));
+	}
+
+	private ResultActions summary(Long id) throws Exception {
+		return api.perform(get("/api/runs/" + id + "/summary"));
 	}
 
 	private ResultActions update(Long id, String json) throws Exception {

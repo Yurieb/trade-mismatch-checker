@@ -30,6 +30,11 @@ public class MismatchService {
 				: mismatches.findByRunIdAndStatusOrderBySettlementDateAscMoneyAffectedDescIdAsc(runId, status);
 	}
 
+	@Transactional(readOnly = true)
+	public RunSummary summarise(Long runId) {
+		return RunSummary.of(find(runId, null));
+	}
+
 	@Transactional
 	public MismatchEntity update(Long id, MismatchUpdate update) {
 		if (update.status() == null && update.note() == null) {

@@ -26,6 +26,11 @@ public class MismatchController {
 		return service.find(runId, status).stream().map(MismatchResponse::of).toList();
 	}
 
+	@GetMapping("/runs/{runId}/summary")
+	public RunSummary summary(@PathVariable Long runId) {
+		return service.summarise(runId);
+	}
+
 	@PatchMapping("/mismatches/{id}")
 	public MismatchResponse update(@PathVariable Long id, @RequestBody MismatchUpdate update) {
 		return MismatchResponse.of(service.update(id, update));

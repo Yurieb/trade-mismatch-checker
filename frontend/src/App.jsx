@@ -1,28 +1,36 @@
 import { useState } from 'react'
-import { createRun, createSampleRun, getMismatches, updateStatus } from './api.js'
-import BadRows from './BadRows.jsx'
-import MismatchTable from './MismatchTable.jsx'
-import StatusFilter from './StatusFilter.jsx'
-import UploadForm from './UploadForm.jsx'
+import { createRun, createSampleRun, getMismatches, getSummary, updateStatus } from './api.js'
+import Results from './Results.jsx'
+import StartPage from './StartPage.jsx'
 
 export default function App() {
+  // The start page shows until there is a run
   const [run, setRun] = useState(null)
   const [mismatches, setMismatches] = useState([])
+  const [summary, setSummary] = useState(null)
   // An empty filter shows every status
   const [filter, setFilter] = useState('')
   const [loading, setLoading] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState(null)
 
+  async function loadResults(runId, status) {
+    const [newMismatches, newSummary] = await Promise.all([
+      getMismatches(runId, status),
+      getSummary(runId),
+    ])
+    setMismatches(newMismatches)
+    setSummary(newSummary)
+  }
+
   /** create is the API call that starts the run: an upload or the sample files. */
   async function startRun(create) {
     setLoading(true)
     setError(null)
-    setRun(null)
     setFilter('')
     try {
       const newRun = await create()
-      setMismatches(await getMismatches(newRun.id, ''))
+      await loadResults(newRun.id, '')
       setRun(newRun)
     } catch (e) {
       setError(e.message)
@@ -44,9 +52,14 @@ export default function App() {
     }
   }
 
+  function startAgain() {
+    setRun(null)
+    setError(null)
+  }
+
   function handleFilter(status) {
     return update(async () => {
-      setMismatches(await getMismatches(run.id, status))
+      await loadResults(run.id, status)
       setFilter(status)
     })
   }
@@ -55,46 +68,41 @@ export default function App() {
     return update(async () => {
       await updateStatus(id, status)
       // Load again, because the row may no longer match the filter
-      setMismatches(await getMismatches(run.id, filter))
+      await loadResults(run.id, filter)
     })
   }
 
   return (
-    <main>
-      <h1>Trade Mismatch Checker</h1>
-      <p>Upload the bank and broker records to find the trades that don't match.</p>
-      <UploadForm
-        onUpload={(formData) => startRun(() => createRun(formData))}
-        loading={loading}
-        disabled={loading || updating}
-      />
-      <p className="sample">
-        No files to hand?
-        <button
-          type="button"
-          className="secondary"
-          disabled={loading || updating}
-          onClick={() => startRun(createSampleRun)}
-        >
-          Try it with sample data
-        </button>
-      </p>
-      {error && <p className="error" role="alert">{error}</p>}
-      {run && (
-        <>
-          <p className="success" role="status">
-            Compared {run.bankFileName} with {run.brokerFileName} as of {run.asOf}. Saved as run {run.id}.
-          </p>
-          <BadRows badRows={run.badRows} />
-          <h2>Mismatches ({mismatches.length})</h2>
-          <StatusFilter value={filter} onChange={handleFilter} disabled={updating} />
-          <MismatchTable
+    <>
+      <header>
+        <div className="page">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <b>Trade Mismatch Checker</b>
+          <a href="https://github.com/Yurieb/trade-mismatch-checker">GitHub</a>
+        </div>
+      </header>
+      <main className="page">
+        {run ? (
+          <Results
+            run={run}
+            summary={summary}
             mismatches={mismatches}
+            filter={filter}
+            updating={updating}
+            error={error}
+            onFilter={handleFilter}
             onStatusChange={handleStatusChange}
-            disabled={updating}
+            onNew={startAgain}
           />
-        </>
-      )}
-    </main>
+        ) : (
+          <StartPage
+            onUpload={(formData) => startRun(() => createRun(formData))}
+            onSample={() => startRun(createSampleRun)}
+            loading={loading}
+            error={error}
+          />
+        )}
+      </main>
+    </>
   )
 }

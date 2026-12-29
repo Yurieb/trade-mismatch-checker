@@ -6,7 +6,7 @@ export default function BadRows({ badRows }) {
     return null
   }
   return (
-    <section>
+    <section className="card">
       <h2>Rows not compared ({badRows.length})</h2>
       <ul>
         {badRows.map((row) => (

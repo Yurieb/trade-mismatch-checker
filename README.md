@@ -19,7 +19,7 @@ You upload two CSV files and pick an "as of" date. The app then:
 3. Checks each difference against five causes: two neighbouring digits swapped, an extra or missing zero, a date one day out, day and month swapped, or buy/sell flipped. If none fit, it says "Unknown, check by hand".
 4. Works out the money affected, sorts by settlement date and largest amount, and highlights the characters that differ.
 
-Each mismatch can be marked as investigating or fixed, and reopened if needed.
+The page shows totals for the run: mismatches, urgent ones, money affected and how many are fixed. Each mismatch can be marked as investigating or fixed, and reopened if needed.
 
 ## Running it
 
@@ -60,6 +60,7 @@ To run the tests, use `./mvnw test` in `backend` with the database running, and 
 | `POST /api/runs/sample` | Compare the built-in sample files |
 | `GET /api/runs` | List past runs |
 | `GET /api/runs/{id}/mismatches?status=` | List a run's mismatches, status is optional |
+| `GET /api/runs/{id}/summary` | Totals for a run |
 | `PATCH /api/mismatches/{id}` | Update the status or note |
 
 ## Design decisions

@@ -28,6 +28,10 @@ export function getMismatches(runId, status) {
   return request(`/api/runs/${runId}/mismatches${query}`)
 }
 
+export function getSummary(runId) {
+  return request(`/api/runs/${runId}/summary`)
+}
+
 export function updateStatus(id, status) {
   return request(`/api/mismatches/${id}`, {
     method: 'PATCH',
