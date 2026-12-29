@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { createRun, createSampleRun, getMismatches, getSummary, updateMismatch } from './api.js'
+import { useEffect, useState } from 'react'
+import { createRun, createSampleRun, getConfig, getMismatches, getSummary, updateMismatch } from './api.js'
 import Results from './Results.jsx'
 import StartPage from './StartPage.jsx'
 
@@ -15,6 +15,14 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [updating, setUpdating] = useState(false)
   const [error, setError] = useState(null)
+  // null until the server answers
+  const [demo, setDemo] = useState(null)
+
+  useEffect(() => {
+    getConfig()
+      .then((config) => setDemo(config.demo))
+      .catch(() => setDemo(false))
+  }, [])
 
   async function loadResults(runId, status) {
     const [newMismatches, newSummary] = await Promise.all([
@@ -114,6 +122,7 @@ export default function App() {
         ) : (
           <StartPage
             onUpload={(formData) => startRun(() => createRun(formData))}
+            demo={demo}
             onSample={() => startRun(createSampleRun)}
             loading={loading}
             error={error}

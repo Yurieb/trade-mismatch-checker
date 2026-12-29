@@ -15,6 +15,10 @@ async function request(path, options) {
   return body
 }
 
+export function getConfig() {
+  return request('/api/config')
+}
+
 export function createRun(formData) {
   return request('/api/runs', { method: 'POST', body: formData })
 }

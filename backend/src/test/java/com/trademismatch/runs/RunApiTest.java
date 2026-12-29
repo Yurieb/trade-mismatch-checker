@@ -51,6 +51,11 @@ class RunApiTest {
 	}
 
 	@Test
+	void demoModeIsOffUnlessItIsTurnedOn() throws Exception {
+		api.perform(get("/api/config")).andExpect(jsonPath("$.demo").value(false));
+	}
+
+	@Test
 	void createsARunFromTheSampleFiles() throws Exception {
 		api.perform(post("/api/runs/sample"))
 				.andExpect(status().isCreated())

@@ -180,6 +180,11 @@ small {
   color: var(--muted);
 }
 
+.start .card p {
+  margin-top: 12px;
+  color: var(--muted);
+}
+
 .upload {
   display: grid;
   gap: 16px;

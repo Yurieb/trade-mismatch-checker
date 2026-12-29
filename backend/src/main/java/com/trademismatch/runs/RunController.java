@@ -15,14 +15,20 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.trademismatch.demo.DemoMode;
+
+import jakarta.servlet.http.HttpServletRequest;
+
 @RestController
 @RequestMapping("/api/runs")
 public class RunController {
 
 	private final RunService service;
+	private final DemoMode demo;
 
-	public RunController(RunService service) {
+	public RunController(RunService service, DemoMode demo) {
 		this.service = service;
+		this.demo = demo;
 	}
 
 	@PostMapping
@@ -38,8 +44,10 @@ public class RunController {
 
 	@PostMapping("/sample")
 	@ResponseStatus(HttpStatus.CREATED)
-	public RunResponse createSample() throws IOException {
-		return toResponse(service.createSampleRun());
+	public RunResponse createSample(HttpServletRequest request) throws IOException {
+		RunEntity run = service.createSampleRun();
+		demo.rememberRun(request, run.getId());
+		return toResponse(run);
 	}
 
 	@GetMapping

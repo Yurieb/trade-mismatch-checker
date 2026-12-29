@@ -54,6 +54,16 @@ Open http://localhost:5173 and click **Try it with sample data**. To test the up
 
 To run the tests, use `sh mvnw test` (or `.\mvnw.cmd test`) in `backend` with the database running, and `npm test` in `frontend`. GitHub Actions runs both on every push.
 
+### Demo mode
+
+The `Dockerfile` packs the backend and the page into one image for hosting. With `DEMO_MODE=true`:
+
+- uploads are turned off, and only the sample data can be used
+- visitors only see their own runs, which are linked to their session
+- runs older than a day are deleted when someone starts a new one
+
+The image needs `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` for its database.
+
 ## API
 
 | Request | Description |
@@ -93,6 +103,6 @@ False alarms:    0
 - Each sample trade has at most one mistake.
 - If the `trade_ref` itself is wrong, it shows up as two missing trades, one in each file.
 - Only EUR trades are supported.
-- There is no login, so it's only meant to run locally.
+- There is no login. Outside demo mode it's only meant to run locally.
 - Past runs can be listed with the API, but you can't open them on the page yet.
 - In the frontend, only the code that highlights differences has automated tests.

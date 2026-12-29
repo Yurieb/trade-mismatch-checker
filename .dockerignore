@@ -1,0 +1,8 @@
+# Leave everything out, then allow only what the build needs
+*
+!backend
+!frontend
+!sample-data
+**/target
+**/node_modules
+**/dist
