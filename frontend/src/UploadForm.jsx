@@ -1,4 +1,4 @@
-export default function UploadForm({ onUpload, loading }) {
+export default function UploadForm({ onUpload, loading, disabled }) {
   function handleSubmit(event) {
     // Stop the browser from reloading the page
     event.preventDefault()
@@ -20,7 +20,7 @@ export default function UploadForm({ onUpload, loading }) {
         As of date
         <input type="date" name="asOf" required />
       </label>
-      <button type="submit" disabled={loading}>
+      <button type="submit" disabled={disabled}>
         {loading ? 'Comparing...' : 'Compare files'}
       </button>
     </form>

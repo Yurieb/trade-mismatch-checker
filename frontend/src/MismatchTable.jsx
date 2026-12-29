@@ -1,3 +1,6 @@
+import StatusButtons from './StatusButtons.jsx'
+import { STATUS_LABELS } from './statuses.js'
+
 const PROBLEMS = {
   MISSING_FROM_BANK: 'Missing from bank file',
   MISSING_FROM_BROKER: 'Missing from broker file',
@@ -22,7 +25,7 @@ function describeDays(days) {
 }
 
 /** Keeps the order from the API, which is most urgent first. */
-export default function MismatchTable({ mismatches }) {
+export default function MismatchTable({ mismatches, onStatusChange, disabled }) {
   if (mismatches.length === 0) {
     return <p>No mismatches found.</p>
   }
@@ -39,6 +42,7 @@ export default function MismatchTable({ mismatches }) {
             <th>Likely cause</th>
             <th className="number">Money affected</th>
             <th>Status</th>
+            <th>Change status</th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +58,10 @@ export default function MismatchTable({ mismatches }) {
               <td>{mismatch.brokerValue ?? '-'}</td>
               <td>{mismatch.cause}</td>
               <td className="number">{euros.format(mismatch.moneyAffected)}</td>
-              <td>{mismatch.status}</td>
+              <td>{STATUS_LABELS[mismatch.status]}</td>
+              <td>
+                <StatusButtons mismatch={mismatch} onChange={onStatusChange} disabled={disabled} />
+              </td>
             </tr>
           ))}
         </tbody>

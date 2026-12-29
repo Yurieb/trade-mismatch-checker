@@ -19,6 +19,15 @@ export function createRun(formData) {
   return request('/api/runs', { method: 'POST', body: formData })
 }
 
-export function getMismatches(runId) {
-  return request(`/api/runs/${runId}/mismatches`)
+export function getMismatches(runId, status) {
+  const query = status ? `?status=${status}` : ''
+  return request(`/api/runs/${runId}/mismatches${query}`)
+}
+
+export function updateStatus(id, status) {
+  return request(`/api/mismatches/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+  })
 }
