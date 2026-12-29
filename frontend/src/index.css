@@ -61,3 +61,36 @@ button:disabled {
   color: #14532d;
   background: #e8f6ec;
 }
+
+/* Lets a wide table scroll on a small screen without moving the page */
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid #d5dbe1;
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  background: #f3f5f7;
+}
+
+td small {
+  display: block;
+  color: #5b6773;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}

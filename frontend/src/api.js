@@ -18,3 +18,7 @@ async function request(path, options) {
 export function createRun(formData) {
   return request('/api/runs', { method: 'POST', body: formData })
 }
+
+export function getMismatches(runId) {
+  return request(`/api/runs/${runId}/mismatches`)
+}
