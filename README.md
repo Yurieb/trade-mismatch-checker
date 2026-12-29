@@ -1,5 +1,7 @@
 # Trade Mismatch Checker
 
+[![Tests](https://github.com/Yurieb/trade-mismatch-checker/actions/workflows/tests.yml/badge.svg)](https://github.com/Yurieb/trade-mismatch-checker/actions/workflows/tests.yml)
+
 A web app that compares a bank's trade records with a broker's and lists the trades that don't match. It also suggests what probably went wrong and sorts the list by urgency.
 
 Java 21, Spring Boot, PostgreSQL, React.
@@ -35,7 +37,7 @@ Start the backend:
 
 ```
 cd backend
-./mvnw spring-boot:run
+sh mvnw spring-boot:run
 ```
 
 On Windows, use `.\mvnw.cmd spring-boot:run`.
@@ -50,7 +52,7 @@ npm run dev
 
 Open http://localhost:5173 and click **Try it with sample data**. To test the upload, use `bank.csv` and `broker.csv` from `sample-data` with 2026-11-05 as the date.
 
-To run the tests, use `./mvnw test` in `backend` with the database running, and `npm test` in `frontend`.
+To run the tests, use `sh mvnw test` (or `.\mvnw.cmd test`) in `backend` with the database running, and `npm test` in `frontend`. GitHub Actions runs both on every push.
 
 ## API
 
