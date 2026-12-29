@@ -17,7 +17,7 @@ You upload two CSV files and pick an "as of" date. The app then:
 1. Checks every row. Rows it can't read are listed with their line number and the reason.
 2. Matches trades by `trade_ref` and compares each field. It also finds duplicates and trades missing from one file.
 3. Checks each difference against five causes: two neighbouring digits swapped, an extra or missing zero, a date one day out, day and month swapped, or buy/sell flipped. If none fit, it says "Unknown, check by hand".
-4. Works out the money affected, then sorts by settlement date and largest amount.
+4. Works out the money affected, sorts by settlement date and largest amount, and highlights the characters that differ.
 
 Each mismatch can be marked as investigating or fixed, and reopened if needed.
 
@@ -50,7 +50,7 @@ npm run dev
 
 Open http://localhost:5173 and click **Try it with sample data**. To test the upload, use `bank.csv` and `broker.csv` from `sample-data` with 2026-11-05 as the date.
 
-To run the tests, use `./mvnw test` in `backend` with the database running.
+To run the tests, use `./mvnw test` in `backend` with the database running, and `npm test` in `frontend`.
 
 ## API
 
@@ -91,4 +91,4 @@ False alarms:    0
 - Only EUR trades are supported.
 - There is no login, so it's only meant to run locally.
 - Notes and past runs work in the API but aren't on the page yet.
-- The frontend has no automated tests.
+- In the frontend, only the code that highlights differences has automated tests.

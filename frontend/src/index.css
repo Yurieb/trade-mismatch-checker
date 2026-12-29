@@ -94,6 +94,13 @@ td small {
   color: #5b6773;
 }
 
+mark {
+  border-radius: 3px;
+  font-weight: 700;
+  color: #8a1c1c;
+  background: #fbd5d5;
+}
+
 .number {
   text-align: right;
   white-space: nowrap;

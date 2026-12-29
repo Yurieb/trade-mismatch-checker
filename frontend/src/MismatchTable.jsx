@@ -1,3 +1,4 @@
+import HighlightedValue from './HighlightedValue.jsx'
 import StatusButtons from './StatusButtons.jsx'
 import { STATUS_LABELS } from './statuses.js'
 
@@ -54,8 +55,12 @@ export default function MismatchTable({ mismatches, onStatusChange, disabled }) 
               </td>
               <td>{mismatch.tradeRef}</td>
               <td>{describeProblem(mismatch)}</td>
-              <td>{mismatch.bankValue ?? '-'}</td>
-              <td>{mismatch.brokerValue ?? '-'}</td>
+              <td>
+                <HighlightedValue value={mismatch.bankValue} other={mismatch.brokerValue} />
+              </td>
+              <td>
+                <HighlightedValue value={mismatch.brokerValue} other={mismatch.bankValue} />
+              </td>
               <td>{mismatch.cause}</td>
               <td className="number">{euros.format(mismatch.moneyAffected)}</td>
               <td>{STATUS_LABELS[mismatch.status]}</td>
