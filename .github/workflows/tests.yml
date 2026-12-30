@@ -59,3 +59,29 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+
+  # Builds the Docker image for the live site, but only when the tests pass on main
+  image:
+    needs: [backend, frontend]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      # Image names must be lowercase
+      IMAGE: ghcr.io/yurieb/trade-mismatch-checker
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: >-
+          docker build
+          --label org.opencontainers.image.source=https://github.com/${{ github.repository }}
+          --tag "$IMAGE:latest"
+          --tag "$IMAGE:${{ github.sha }}"
+          .
+      # GitHub creates this token for each run, so there is no password to save
+      - name: Log in to the GitHub registry
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - name: Upload the image
+        run: docker push --all-tags "$IMAGE"

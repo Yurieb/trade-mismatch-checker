@@ -52,7 +52,7 @@ npm run dev
 
 Open http://localhost:5173 and click **Try it with sample data**. To test the upload, use `bank.csv` and `broker.csv` from `sample-data` with 2026-11-05 as the date.
 
-To run the tests, use `sh mvnw test` (or `.\mvnw.cmd test`) in `backend` with the database running, and `npm test` in `frontend`. GitHub Actions runs both on every push.
+To run the tests, use `sh mvnw test` (or `.\mvnw.cmd test`) in `backend` with the database running, and `npm test` in `frontend`. GitHub Actions runs both on every push. If they pass on `main`, it also builds the Docker image and uploads it to the GitHub Container Registry.
 
 ### Demo mode
 
